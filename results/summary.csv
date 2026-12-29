@@ -1,3 +1,12 @@
 Symbol,Days tested,Logistic regression,Random forest,Always most common class,Same direction as yesterday,Logistic regression beats baselines?,Random forest beats baselines?
 NEPSE,1447,54.0%,57.7%,52.1%,56.3%,No,"Ahead, could be luck"
-NABIL,809,58.2%,59.7%,59.3%,58.1%,No,"Ahead, could be luck"
+NABIL,2117,59.7%,59.8%,59.0%,57.8%,"Ahead, could be luck","Ahead, could be luck"
+NICA,1807,57.9%,58.7%,58.2%,54.9%,No,"Ahead, could be luck"
+GBIME,1662,57.2%,55.9%,57.5%,53.3%,No,No
+EBL,2121,54.5%,56.4%,55.9%,53.0%,No,"Ahead, could be luck"
+NTC,2117,53.9%,55.5%,54.3%,47.3%,No,"Ahead, could be luck"
+CIT,1847,56.8%,56.3%,57.1%,53.1%,No,No
+NLIC,2011,59.0%,58.5%,58.5%,55.5%,"Ahead, could be luck",No
+HDL,1340,55.1%,54.8%,54.7%,58.1%,No,No
+SHIVM,1029,56.8%,56.9%,57.1%,52.5%,No,No
+UPPER,1057,60.9%,61.0%,60.9%,55.0%,No,"Ahead, could be luck"

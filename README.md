@@ -28,7 +28,13 @@ python3 -m venv .venv
 
 (On Windows, use `.venv\Scripts\` instead of `.venv/bin/`.)
 
-## Get the newest prices
+## Daily updates
+
+`.github/workflows/daily-update.yml` runs on GitHub's computers at about 16:15 Nepal time, Monday to Friday. It
+downloads only the new day, retrains the models and updates the website. Your laptop can be off. If something goes
+wrong, the site keeps its last good data and GitHub emails you. To run it now: **Actions > Daily update > Run workflow**.
+
+## Get the newest prices yourself
 
 ```
 .venv/bin/python scraper.py

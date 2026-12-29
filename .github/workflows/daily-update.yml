@@ -1,0 +1,39 @@
+# Updates prices, predictions and the website after each trading day. Free for public repositories.
+# Run it by hand: Actions tab > Daily update > Run workflow.   Turn it off: same page, "..." > Disable workflow.
+name: Daily update
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"   # 16:15 in Nepal, Monday to Friday (the market closes at 15:00)
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: daily-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download only the new days
+        run: python scraper.py   # stops with an error, and changes nothing online, if the site refuses
+      - name: Retrain, retest and rebuild the website
+        run: |
+          python train.py
+          python build_site.py
+      - name: Save and publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data results docs/data.js
+          if git diff --cached --quiet; then echo "No new trading day."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Daily price update"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

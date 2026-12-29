@@ -8,7 +8,35 @@
   "complete": true
  },
  "GBIME": {
-  "offset": 2300,
-  "complete": false
+  "offset": 2828,
+  "complete": true
+ },
+ "EBL": {
+  "offset": 3597,
+  "complete": true
+ },
+ "NTC": {
+  "offset": 3579,
+  "complete": true
+ },
+ "CIT": {
+  "offset": 3140,
+  "complete": true
+ },
+ "NLIC": {
+  "offset": 3410,
+  "complete": true
+ },
+ "HDL": {
+  "offset": 2289,
+  "complete": true
+ },
+ "SHIVM": {
+  "offset": 1765,
+  "complete": true
+ },
+ "UPPER": {
+  "offset": 1812,
+  "complete": true
  }
 }
