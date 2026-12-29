@@ -1,0 +1,15 @@
+[theme]
+base = "dark"
+primaryColor = "#3987e5"
+backgroundColor = "#0b1016"
+secondaryBackgroundColor = "#121821"
+textColor = "#e6edf3"
+borderColor = "#222c38"
+baseRadius = "10px"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+
+[server]
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
