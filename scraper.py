@@ -42,6 +42,10 @@ class Blocked(RuntimeError):
     """The site refused us. We stop instead of trying to get around it."""
 
 
+class SessionExpired(RuntimeError):
+    """The page was open too long (for example the laptop slept). Opening it again is enough."""
+
+
 class Site:
     def __init__(self) -> None:
         self.session = requests.Session()
@@ -64,7 +68,9 @@ class Site:
             finally:
                 self.last_request = time.monotonic()
                 self.requests_made += 1
-            if response.status_code in (401, 403, 419, 429):
+            if response.status_code == 419:
+                raise SessionExpired
+            if response.status_code in (401, 403, 429):
                 raise Blocked(f"The site answered {response.status_code} for {path}.")
             if response.status_code >= 500:
                 print(f"    site error {response.status_code}, trying again")
@@ -162,6 +168,17 @@ def download_company(site: Site, symbol: str, state: dict) -> None:
         return
 
     def page(start: int) -> dict:
+        try:
+            return ask(start)
+        except SessionExpired:
+            print("    the page session expired, opening the page once more", flush=True)
+            site.open_company_page(symbol)
+        try:
+            return ask(start)
+        except SessionExpired as error:
+            raise Blocked("The site refused a freshly opened page.") from error
+
+    def ask(start: int) -> dict:
         return site.json("POST", "/company-price-history",
                          headers={"X-CSRF-Token": site.token},
                          data={"draw": 1, "start": start, "length": PAGE_SIZE,
