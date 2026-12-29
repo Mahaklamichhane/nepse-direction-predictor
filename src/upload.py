@@ -5,7 +5,7 @@ import io
 
 import pandas as pd
 
-from .data import ALIASES, BIG_MOVE, COLUMNS, DataProblem, clean
+from .data import ALIASES, COLUMNS, DataProblem, clean, impossible_moves
 
 
 def _normal(name: object) -> str:
@@ -90,8 +90,7 @@ def merge(saved: pd.DataFrame, new: pd.DataFrame, symbol: str) -> tuple[pd.DataF
                      "and now use your value.")
     combined, _ = clean(pd.concat([saved, new], ignore_index=True))
     notes.append(f"{len(combined) - len(saved)} new day(s) added.")
-    joined = combined["close"].pct_change().abs()
-    odd = int((joined[combined["date"].isin(new["date"])] > BIG_MOVE).sum())
+    odd = int((impossible_moves(combined) & combined["date"].isin(new["date"])).sum())
     if odd:
-        notes.append(f"Warning: {odd} uploaded day(s) jump more than {BIG_MOVE:.0%} from the day before.")
+        notes.append(f"Warning: {odd} uploaded day(s) move more than the daily limit allows.")
     return combined, notes

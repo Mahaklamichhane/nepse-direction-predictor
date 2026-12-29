@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NEPSE Direction Predictor</title>
+<meta name="claude:search" content="A dark, chart-filled website that predicts whether the NEPSE index or a Nepali company will close up or not up on the next trading day. Visitors search companies, explore price charts, compare model accuracy with simple baselines, and upload a CSV to retrain the models in the browser. A stock dashboard and data science study project, not investment advice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1016;--card:#121821;--line:#222c38;--ink:#e6edf3;--dim:#9fadbd;--up:#2fbf82;--down:#f0777b;--blue:#3987e5;--sky:#7db4f2}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);font-weight:700}h2{font-size:clamp(25px,3.6vw,34px)}h3{font-size:18px;font-weight:600}p{margin:.6em 0;max-width:68ch}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+header{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap;padding-block:8px}
+header b{font-size:17px}nav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+nav a{flex:none;color:var(--dim);text-decoration:none;padding:9px 12px;border-radius:8px;min-height:44px;font-size:15px}nav a:hover{color:var(--ink)}nav a[aria-current]{background:#1c2633;color:var(--ink)}
+.warn{background:#2b2210;color:#f2cf86;font-size:14px;text-align:center;padding:6px 16px}
+section{padding-block:32px 56px}section[hidden]{display:none}
+.hero{position:relative;padding:0 0 44px;overflow:clip}.hero .art{height:clamp(250px,42vw,430px);margin-top:-30px}.hero .art svg{display:block;width:100%;height:100%}
+.hero .words{padding-top:clamp(36px,6vw,76px)}.hero .words p{font-size:19px;color:var(--dim)}
+.btn,button{font:600 16px 'IBM Plex Sans',sans-serif;display:inline-block;min-height:44px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.main,button.main{background:#2a70c8;border-color:#2a70c8;color:#fff}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-block:16px}.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.lead{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}.card p{margin:.4em 0}
+.k,small,.dim{color:var(--dim);font-size:14px}.v{font-size:29px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}.big{font-size:clamp(38px,6vw,54px);font-weight:700;line-height:1.15}
+.up{color:var(--up)}.down{color:var(--down)}
+.bar{height:10px;border-radius:5px;background:#c9484e;overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;background:#1fae74;border-right:2px solid var(--card)}
+.pick{display:grid;gap:8px;margin-bottom:20px}.chips{display:flex;gap:8px;overflow-x:auto;padding-block:4px}.chips button{flex:none;font-weight:500;font-size:15px;padding:8px 14px}.chips button[aria-pressed=true]{background:#1d3c63;border-color:var(--blue)}
+input,select{font:16px 'IBM Plex Sans',sans-serif;background:var(--card);color:var(--ink);border:1px solid #34414f;border-radius:9px;min-height:46px;padding:9px 13px;width:100%}label{display:grid;gap:6px;font-size:15px;color:var(--dim)}
+.plot{width:100%;overflow:hidden}.nw{white-space:nowrap}.say{border-radius:10px;padding:13px 16px;margin-block:12px;background:#33290f;color:#f6dc9f}.say.loses,.say.bad{background:#3a1d20;color:#f8bfc1}.say.beats,.say.good{background:#12362a;color:#a5e6c9}
+.h{display:grid;grid-template-columns:minmax(110px,220px) minmax(0,1fr) 58px;gap:12px;align-items:center;margin-block:10px;font-variant-numeric:tabular-nums}.h span{height:18px;background:#1a222d;border-radius:4px}.h i{display:block;height:100%;border-radius:4px;background:#5c7087}.h.m i{background:var(--blue)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:500;font-size:14px}.scroll{overflow-x:auto}
+.cm{border-collapse:separate;border-spacing:4px}.cm td,.cm th{border:0;text-align:center;border-radius:6px}.cm td{background:#1a222d}.cm .ok{background:#1d3c63}
+.strip{display:flex;gap:5px;margin-top:10px}.strip i{flex:1;text-align:center;font-style:normal;border-radius:5px;padding:5px 0;font-size:12px;background:#12362a;color:var(--up)}.strip i.n{background:#3a1d20;color:var(--down)}
+.day{display:flex;gap:4px;margin-block:16px}.day div{background:var(--card);padding:16px 18px;border-radius:12px;border:1px solid var(--line)}.day .on{background:#163a63;border-color:#2a70c8}.day b,.day span,.path b,.path span{display:block}.day span,.path span{color:#b9c6d4;font-size:15px}
+.path{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.path li{background:#13302a;border:1px solid #1f4a40;border-radius:12px;padding:15px 18px}
+dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:9px 16px;margin:0}dt{font-weight:600}dd{margin:0;color:var(--dim)}@media(max-width:600px){.day{flex-direction:column}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:10px}}
+.steps li{margin-block:10px}code{background:#1a222d;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px;padding-block:10px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--dim);font-size:15px}
+@media(max-width:760px){.lead{grid-template-columns:minmax(0,1fr)}.h{grid-template-columns:104px minmax(0,1fr) 52px;font-size:14px}.card{padding:16px}}
+</style></head><body>
+<header><div class="wrap"><b>NEPSE Direction Predictor</b><nav id="nav" aria-label="Pages"><a href="#intro">Intro</a><a href="#home">Home</a><a href="#charts">Charts</a><a href="#accuracy">Accuracy</a><a href="#compare">Compare</a><a href="#upload">Upload data</a><a href="#about">About</a></nav></div></header>
+<div class="warn"><b>Study project only. Not investment advice.</b></div>
+<main>
+<section id="p-intro" class="hero"><div class="wrap words"><h1>Will NEPSE close up tomorrow?</h1>
+<p>This project trains two models on years of real prices, asks them about the next trading day, and then checks honestly whether they are any better than a simple guess.</p>
+<div class="row"><a class="btn main" href="#home">See the prediction</a><a class="btn" href="#basics" id="learn">Learn the basics</a></div></div>
+<div class="art" id="art"></div>
+<div class="wrap"><div class="grid" id="facts"></div>
+<h2 id="basics" style="margin-top:44px">NEPSE in five minutes</h2><p class="dim">Nepal Stock Exchange (NEPSE) is Nepal's stock exchange, open for trading since 1994. It is where people buy and sell shares of listed companies such as banks, hydropower producers, insurers and manufacturers.</p>
+<div class="grid"><div class="card"><h3>What is a share?</h3><p class="dim">A small piece of a company. Owners may receive dividends or bonus shares, and gain or lose money as the price changes.</p></div>
+<div class="card"><h3>What is the NEPSE index?</h3><p class="dim">One number that sums up the prices of listed companies, with bigger companies counting more. It started at 100. Its highest close in this data is <b id="record"></b>.</p></div>
+<div class="card"><h3>Why do prices move?</h3><p class="dim">More buyers than sellers pushes a price up, and the reverse pushes it down. Company profits, interest rates, politics and mood all play a part.</p></div></div>
+<h2 style="margin-top:44px">A trading day</h2><p class="dim">The market opens Monday to Friday, except public holidays. Times are Nepal time.</p>
+<div class="day"><div style="flex:1"><b>10:30 to 10:45</b><span>Pre-open: orders are collected to set the opening price</span></div><div class="on" style="flex:3"><b>11:00 to 15:00</b><span>Main session: buyers and sellers are matched. The last prices of the day give the close, which is what this site predicts</span></div></div>
+<div class="grid"><div class="card"><div class="k">A share can move</div><div class="v">15% a day</div><span class="dim">Up or down from the last close. It was 10% before April 2026.</span></div>
+<div class="card"><div class="k">Trading pauses if the index moves</div><div class="v">5%</div><span class="dim">A 15 minute halt in the first two hours. An 8% move can close the market for the day.</span></div>
+<div class="card"><div class="k">Days NEPSE closed higher</div><div class="v" id="upshare"></div><span class="dim">Of all days since 1997. Close to a coin toss, which is why prediction is hard.</span></div></div>
+<h2 style="margin-top:44px">How people buy shares in Nepal</h2><ol class="path"><li><b>Bank account</b><span>To pay and be paid</span></li><li><b>Demat account</b><span>Holds shares electronically</span></li><li><b>MeroShare</b><span>View holdings, apply for new shares (IPO)</span></li><li><b>Broker and TMS</b><span>Place buy and sell orders online through a licensed broker</span></li></ol>
+<p class="dim">New shares are first sold in the <b>primary market</b> through an IPO. After that, people trade them with each other in the <b>secondary market</b>, which is NEPSE.</p>
+<h2 style="margin-top:44px">Words worth knowing</h2><div class="card"><dl><dt>Bull market</dt><dd>Prices are rising over a long period.</dd><dt>Bear market</dt><dd>Prices are falling over a long period.</dd><dt>Volume</dt><dd>How many shares changed hands. High volume means many people were active.</dd><dt>Turnover</dt><dd>The value of those trades in rupees.</dd><dt>Moving average</dt><dd>The average close of the last 20 or 50 days. It smooths out daily noise.</dd><dt>Volatility</dt><dd>How much a price jumps around from day to day.</dd><dt>RSI</dt><dd>A 0 to 100 score comparing recent gains with recent losses.</dd><dt>Bonus shares</dt><dd>Free extra shares. The price drops to match, although nobody lost money.</dd></dl></div>
+<small>Rules checked in December 2026 against <a href="https://kathmandupost.com/money/2026/04/16/nepse-allows-round-the-clock-order-placement-as-trading-rules-revised">The Kathmandu Post</a> and <a href="https://www.sharesansar.com/newsdetail/nepse-new-rules-alert-stock-limits-upgraded-to-15-starting-today-market-to-suspend-at-8-index-change-2026-04-20">Sharesansar</a>. They can change, so confirm with NEPSE or a broker.</small>
+<h2 style="margin-top:44px">How this project predicts</h2><div class="grid">
+<div class="card"><h3>Learn from the past</h3><p class="dim">Returns, moving averages, volatility, volume change and RSI are measured for every day, using only that day and earlier ones.</p></div>
+<div class="card"><h3>Test on days it never saw</h3><p class="dim">The models learn from older days, predict the days that follow, then move forward and repeat. Nothing is shuffled.</p></div>
+<div class="card"><h3>Compare with a simple guess</h3><p class="dim">A model is only useful if it beats "always the most common result" and "same direction as yesterday".</p></div></div>
+<h2 style="margin-top:44px">What you can do here</h2><div class="grid">
+<div class="card"><h3><a href="#charts">Explore the charts</a></h3><p class="dim">Prices with moving averages, volume, RSI, monthly returns and the spread of daily moves.</p></div>
+<div class="card"><h3><a href="#compare">Compare companies</a></h3><p class="dim">See where the models did better or worse than the baselines.</p></div>
+<div class="card"><h3><a href="#upload">Upload your own prices</a></h3><p class="dim">Add a CSV and the models retrain right here in your browser. The file is not sent anywhere.</p></div></div></div></section>
+<div id="picker" class="wrap" style="padding-top:28px"><div class="pick"><label for="find">Search for a company or the index<input id="find" type="search" placeholder="Type a name or symbol, for example NABIL" autocomplete="off"></label><div class="chips" id="chips"></div></div></div>
+<section id="p-home" class="wrap" style="padding-top:0"></section>
+<section id="p-charts" class="wrap" style="padding-top:0"><h2 class="who"></h2><div class="row" style="margin-block:14px" id="spans"></div>
+<div class="card"><h3>Price with moving averages</h3><div class="plot" id="g-price" style="height:380px"></div></div>
+<div class="grid two"><div class="card"><h3 id="vname">Volume</h3><div class="plot" id="g-vol" style="height:230px"></div></div><div class="card"><h3>RSI, 14 days</h3><div class="plot" id="g-rsi" style="height:230px"></div><small>Above 70 is often called overbought, below 30 oversold.</small></div>
+<div class="card"><h3>Monthly return, last 24 months</h3><div class="plot" id="g-month" style="height:260px"></div></div><div class="card"><h3>How big daily moves usually are</h3><div class="plot" id="g-hist" style="height:260px"></div><small>Share of days in the chosen period, by size of move.</small></div></div>
+<details class="card"><summary>Data quality and recent prices</summary><ul id="quality"></ul><div class="scroll"><table id="recent"></table></div></details></section>
+<section id="p-accuracy" class="wrap" style="padding-top:0"></section>
+<section id="p-compare" class="wrap"><h2>Did any model beat a simple guess?</h2><p class="dim" id="cmpsay"></p><div class="card"><h3>Accuracy compared with the best baseline, in points</h3><div class="plot" id="g-edge"></div><small>Bars show the gap. Thin lines show the likely range of the true gap. A model only clearly wins if its whole line is right of zero.</small></div><div class="card scroll" style="margin-top:16px"><table id="cmp"></table></div></section>
+<section id="p-upload" class="wrap"><h2>Upload new data</h2><p>Your CSV needs the columns <code>date, open, high, low, close, volume</code>. Write dates like <code>2026-12-28</code>. For the NEPSE index, put turnover in the volume column.</p>
+<div class="grid two"><form class="card" id="form" style="display:grid;gap:14px"><label for="which">Which company is this file for?<select id="which"></select></label><label for="fresh" id="freshbox" hidden>New company symbol<input id="fresh" maxlength="12" placeholder="For example HRL"></label><label for="file">CSV file<input id="file" type="file" accept=".csv,text/csv"></label><button class="main" id="go">Check file and retrain</button></form>
+<div class="card"><h3>What happens</h3><ol class="steps"><li>The file is checked for missing columns, wrong dates and odd numbers.</li><li>New days are added to the saved prices. Nothing is filled in or invented.</li><li>Both models retrain and are tested again. This takes a few seconds.</li></ol><small>Your upload is kept in this browser only.</small></div></div><div id="result" aria-live="polite"></div></section>
+<section id="p-about" class="wrap"><h2>About this project</h2><p>A data science study project that asks a narrow question: can past prices predict whether NEPSE closes higher on the next trading day?</p>
+<div class="grid two"><div class="card"><h3>The method</h3><ul><li>UP means the next close is higher. NOT UP means lower or unchanged.</li><li>The first 40% of history is only for learning. The rest is tested in 12 steps, retraining before each.</li><li>Models: logistic regression and random forest.</li><li>"Beats the baselines" is only said when the gap is larger than luck would explain.</li></ul></div>
+<div class="card"><h3>The data</h3><ul><li>Daily prices come from <a href="https://www.sharesansar.com">sharesansar.com</a>, collected slowly and only where its robots.txt allows.</li><li>The index has turnover in rupees instead of share volume, and only from 2016, so index models start there.</li><li>Prices are not adjusted for bonus and right shares. One-day jumps larger than the daily limit are left out of the models.</li><li>The site shows saved prices, not live ones.</li></ul></div>
+<div class="card"><h3>What it cannot do</h3><ul><li>It does not know about news, politics, dividends or interest rates.</li><li>A good past result may not continue.</li><li>With many comparisons, one can look good by chance.</li></ul></div>
+<div class="card"><h3>Words used here</h3><p><b>Precision:</b> when the model said UP, how often it was right.</p><p><b>Recall:</b> of all days that really were UP, how many it caught.</p><p><b>RSI:</b> a 0 to 100 measure of how strong recent gains are compared with recent losses.</p></div></div></section>
+</main>
+<footer><div class="wrap"><b>NEPSE Direction Predictor</b><p>Study project only. Not investment advice. <span id="asof"></span></p><a href="#about">About the data and method</a></div></footer>
+<script src="data.js"></script><script src="engine.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly-basic.min.js"></script>
+<script src="site.js"></script></body></html>

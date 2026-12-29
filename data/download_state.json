@@ -1,6 +1,14 @@
 {
  "NABIL": {
-  "offset": 1450,
+  "offset": 3591,
+  "complete": true
+ },
+ "NICA": {
+  "offset": 3070,
+  "complete": true
+ },
+ "GBIME": {
+  "offset": 2300,
   "complete": false
  }
 }

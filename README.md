@@ -5,7 +5,18 @@ A data science study project. It predicts whether the NEPSE index, or one of 10 
 
 **Study project only. Not investment advice.**
 
-## Run it on your laptop
+## The website (nothing to install)
+
+The full website is in the `docs` folder: intro, predictions, charts, accuracy, company comparison and CSV upload.
+Download this repository (green **Code** button, then **Download ZIP**), unzip it, and double-click `docs/index.html`.
+It needs an internet connection for the chart library. Uploaded files are processed in the browser and sent nowhere.
+
+To host it free on GitHub Pages: **Settings > Pages > Deploy from a branch > main > /docs**. On a free GitHub plan
+this only works if the repository is public.
+
+Everything below is optional. It is for the Python version and for downloading new prices.
+
+## Run the Python version on your laptop
 
 You need Python 3.11 or newer. Open Terminal in this folder, then:
 
@@ -22,10 +33,12 @@ python3 -m venv .venv
 ```
 .venv/bin/python scraper.py
 .venv/bin/python train.py
+.venv/bin/python build_site.py
 ```
 
 `scraper.py` downloads only the days you do not have, one request every 3.5 seconds. Run it after the market
-closes. If it stops halfway, run it again and it continues. `train.py` rebuilds the all-companies accuracy table.
+closes. If it stops halfway, run it again and it continues. `train.py` rebuilds the all-companies accuracy table, and
+`build_site.py` puts the new prices and predictions into the no-install website.
 
 **Add a company:** add a line to `companies.csv` (for example `HRL,Himalayan Reinsurance Limited,Insurance`)
 and run both commands again. A new company takes about 5 minutes.
@@ -66,7 +79,8 @@ The hosted site only reads the saved CSV files. It never runs the scraper.
 - Source: sharesansar.com. Its robots.txt allowed access and its published terms had no rule against it when
   checked on 29 December 2026. The data belongs to its owners, so think before republishing it.
 - The index has turnover (rupees), not share volume, and only from 2016, so index models start in 2016.
-- Prices are not adjusted for bonus and right shares. One-day jumps above 11% are left out of the features and
+- Prices are not adjusted for bonus and right shares. One-day jumps above the daily limit (10% until
+  20 April 2026, then 15%, with a small margin) are left out of the features and
   answers. Smaller adjustments cannot be detected and add some noise.
 - Missing and odd values are reported on the Charts page, never filled in.
 
@@ -74,7 +88,9 @@ The hosted site only reads the saved CSV files. It never runs the scraper.
 
 | File | Purpose |
 |---|---|
-| `app.py`, `views/` | the website |
+| `docs/` | the no-install website |
+| `build_site.py` | refreshes `docs/data.js` |
+| `app.py`, `views/` | the Python (Streamlit) version |
 | `src/` | data cleaning, models, upload checks, design |
 | `scraper.py` | downloads prices (laptop only) |
 | `train.py` | builds the all-companies accuracy table |

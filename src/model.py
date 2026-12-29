@@ -15,7 +15,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, r
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .data import BIG_MOVE
+from .data import impossible_moves
 
 FEATURES = {
     "return_1d": "Return today",
@@ -45,13 +45,12 @@ class NotEnoughData(ValueError):
     pass
 
 
-def steady_close(close: pd.Series) -> pd.Series:
+def steady_close(prices: pd.DataFrame) -> pd.Series:
     """Price level with impossible one-day jumps (bonus and right shares) taken out.
 
     Works forward in time only, so it never uses a later day. Used for features, not for charts.
     """
-    change = close.pct_change()
-    change = change.where(change.abs() <= BIG_MOVE, 0.0).fillna(0.0)
+    change = prices["close"].pct_change().mask(impossible_moves(prices), 0.0).fillna(0.0)
     return 100 * (1 + change).cumprod()
 
 
@@ -65,7 +64,7 @@ def rsi(close: pd.Series, days: int = 14) -> pd.Series:
 
 def build_features(prices: pd.DataFrame) -> pd.DataFrame:
     """One row per day: features known at that day's close, plus the next-day answer."""
-    close = steady_close(prices["close"])
+    close = steady_close(prices)
     change = close.pct_change()
     volume = prices["volume"].where(prices["volume"] > 0)   # zero means "not recorded"
 
@@ -85,7 +84,7 @@ def build_features(prices: pd.DataFrame) -> pd.DataFrame:
     # The answer is the ONLY column that looks forward, and it is never a feature.
     next_change = prices["close"].shift(-1) / prices["close"] - 1
     out["target"] = (next_change > 0).astype("float64")
-    out.loc[next_change.isna() | (next_change.abs() > BIG_MOVE), "target"] = np.nan
+    out.loc[next_change.isna() | impossible_moves(prices).shift(-1, fill_value=False), "target"] = np.nan
     return out
 
 

@@ -3,7 +3,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 from src import ui
-from src.data import BIG_MOVE, quality_report
+from src.data import impossible_moves, quality_report
 
 symbol = st.session_state["symbol"]
 data = ui.prices(symbol).copy()
@@ -11,7 +11,7 @@ ui.heading("Price history")
 averages = {"20-day average": (20, ui.AMBER), "50-day average": (50, ui.VIOLET)}
 for label, (days, _) in averages.items():
     data[label] = data["close"].rolling(days).mean()
-data["jump"] = data["close"].pct_change().abs() > BIG_MOVE
+data["jump"] = impossible_moves(data)
 
 left, right = st.columns([3, 2])
 span = left.segmented_control("Period", ["3M", "6M", "1Y", "5Y", "All"], default="1Y") or "1Y"

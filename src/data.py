@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 COLUMNS = ["date", "open", "high", "low", "close", "volume"]
 PRICE_COLUMNS = ["open", "high", "low", "close"]
-BIG_MOVE = 0.11   # NEPSE's normal daily limit is about 10%, so more than this is odd
+# A share could move 10% a day until 20 April 2026, when NEPSE raised the limit to 15%.
+# A bigger move than the rules allow means bonus or right shares, not a real gain or loss.
+OLD_LIMIT, NEW_LIMIT, LIMIT_CHANGED = 0.11, 0.155, pd.Timestamp("2026-04-20")
 
 # Other spellings accepted in uploaded files.
 ALIASES = {
@@ -23,6 +25,12 @@ ALIASES = {
 
 class DataProblem(ValueError):
     """A problem with a file, written so that a person can fix it."""
+
+
+def impossible_moves(frame: pd.DataFrame) -> pd.Series:
+    """True on days whose move from the previous row is larger than NEPSE's rules allowed."""
+    limit = (frame["date"] >= LIMIT_CHANGED).map({True: NEW_LIMIT, False: OLD_LIMIT})
+    return frame["close"].pct_change().abs() > limit
 
 
 def load_companies() -> pd.DataFrame:
@@ -60,11 +68,10 @@ def quality_report(frame: pd.DataFrame) -> list[str]:
         frame["close"] < frame["low"] * 0.9999)
     if wrong.any():
         lines.append(f"{int(wrong.sum())} day(s) where the close is outside the low-high range")
-    moves = frame["close"].pct_change()
-    big = frame.loc[moves.abs() > BIG_MOVE, "date"]
+    big = frame.loc[impossible_moves(frame), "date"]
     if len(big):
         shown = ", ".join(d.strftime("%Y-%m-%d") for d in big.tail(5))
-        lines.append(f"{len(big)} move(s) above {BIG_MOVE:.0%} in one day, usually bonus or right "
+        lines.append(f"{len(big)} move(s) above the daily limit, usually bonus or right "
                      f"shares and not real gains or losses (latest: {shown})")
     gaps = frame["date"].diff().dt.days
     if (gaps > 10).any():
